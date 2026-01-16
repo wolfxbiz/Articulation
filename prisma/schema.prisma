@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Object {
+  id              String          @id @default(uuid())
+  title           String
+  state           String          @default("START")
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  waitUntil       DateTime?
+  
+  articulations   Articulation[]
+  compressions    Compression[]
+  reconstructions Reconstruction[]
+  metrics         Metric[]
+  
+  @@map("objects")
+}
+
+model Articulation {
+  id            String       @id @default(uuid())
+  objectId      String
+  version       Int          @default(1)
+  whatItIs      String
+  whyItExists   String
+  howItWorks    String
+  mustStayTrue  String
+  howItFails    String
+  createdAt     DateTime     @default(now())
+  
+  object        Object       @relation(fields: [objectId], references: [id], onDelete: Cascade)
+  aiFeedback    AIFeedback[]
+  
+  @@map("articulations")
+  @@index([objectId])
+}
+
+model AIFeedback {
+  id              String       @id @default(uuid())
+  articulationId  String
+  issues          String
+  question        String
+  userAnswer      String?
+  createdAt       DateTime     @default(now())
+  
+  articulation    Articulation @relation(fields: [articulationId], references: [id], onDelete: Cascade)
+  
+  @@map("ai_feedback")
+  @@index([articulationId])
+}
+
+model Compression {
+  id              String   @id @default(uuid())
+  objectId        String
+  threeSentence   String
+  oneSentence     String?
+  aiWarning       String?
+  createdAt       DateTime @default(now())
+  
+  object          Object   @relation(fields: [objectId], references: [id], onDelete: Cascade)
+  
+  @@map("compressions")
+  @@index([objectId])
+}
+
+model Reconstruction {
+  id                String   @id @default(uuid())
+  objectId          String
+  reconstructedText String
+  aiGapSummary      String
+  createdAt         DateTime @default(now())
+  
+  object            Object   @relation(fields: [objectId], references: [id], onDelete: Cascade)
+  
+  @@map("reconstructions")
+  @@index([objectId])
+}
+
+model Metric {
+  id                  String   @id @default(uuid())
+  objectId            String
+  metricType          String
+  value               Float
+  metadata            String?
+  createdAt           DateTime @default(now())
+  
+  object              Object   @relation(fields: [objectId], references: [id], onDelete: Cascade)
+  
+  @@map("metrics")
+  @@index([objectId, metricType])
+}
